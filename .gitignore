@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# build output (npm run dist recreates it)
+client/dist/
+Meowcord.exe
+client/runtime/node.exe
+
+# live data, backups and local notes — never commit these
+server/data/
+uploads/
+.opencode/
+
+# test data and logs
+tests/.e2e-*/
+.e2e-*/
+*.log

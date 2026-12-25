@@ -1,0 +1,70 @@
+{
+  "name": "meowcord-client",
+  "version": "3.2.0",
+  "description": "Meowcord desktop chat client",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir && node build/make-launcher.js",
+    "publish": "electron-builder --win --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "socket.io-client": "^4.8.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.meowcord.app",
+    "productName": "Meowcord",
+    "icon": "assets/Meowcord.ico",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "plugins/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server",
+        "to": "server",
+        "filter": [
+          "**/*",
+          "!data/**"
+        ]
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "node.exe"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "dir",
+      "icon": "assets/Meowcord.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://updates.example.com/meowcord/"
+      }
+    ],
+    "artifactName": "Meowcord.exe",
+    "afterPack": "./build/afterPack.js"
+  }
+}

@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" data-theme="mocha" data-layout="compact" data-msgfont="sans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#11111b" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- 'unsafe-eval' is only there so desktop user plugins (Settings -> Plugins) can be evaluated -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src * data: blob:; media-src * blob:; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src *;" />
+  <title>Meowcord</title>
+  <link rel="icon" type="image/x-icon" href="../assets/Meowcord.ico" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login">
+    <form id="loginForm" class="term" autocomplete="on">
+      <pre class="logo" aria-hidden="true"> /\_/\
+( o.o )
+ &gt; ^ &lt;</pre>
+      <h1>Meowcord</h1>
+      <p class="sub">Private chat for you and your friends.</p>
+      <label for="loginServer">server address
+        <input id="loginServer" list="serverHistory" placeholder="http://192.168.1.10:3000" autocomplete="off" spellcheck="false" />
+        <datalist id="serverHistory"></datalist>
+      </label>
+      <label for="loginUser">username
+        <input id="loginUser" autocomplete="username" spellcheck="false" />
+      </label>
+      <label for="loginPass">password
+        <input id="loginPass" type="password" autocomplete="current-password" />
+      </label>
+      <label id="inviteRow" class="hidden" for="loginInvite">invite code
+        <input id="loginInvite" autocomplete="off" spellcheck="false" />
+      </label>
+      <div id="loginError" class="error" role="alert"></div>
+      <button id="loginSubmit" type="submit" class="primary">Log in</button>
+      <button id="loginToggle" type="button" class="link">New here? Create an account</button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <div id="workspace">
+      <div id="navDrawer">
+      <nav id="rail" aria-label="Servers">
+        <button id="railHome" class="rail-btn home" title="Direct messages" aria-label="Direct messages"><span class="rail-logo">=^.^=</span></button>
+        <div class="rail-sep" aria-hidden="true"></div>
+        <div id="serverList" class="rail-list"></div>
+        <button id="railAdd" class="rail-btn add" title="Create or join a server" aria-label="Create or join a server"></button>
+      </nav>
+      <aside id="sidebar">
+        <header class="brand" id="serverHeader">
+          <span id="serverHeaderIcon" class="brand-mark" aria-hidden="true">=^.^=</span>
+          <span id="serverHeaderName" class="brand-name">meowcord</span>
+          <button id="serverHeaderBtn" class="icon-btn brand-menu" title="Server menu" aria-label="Server menu"></button>
+        </header>
+        <div class="scroll">
+          <div id="homeDms" class="hidden">
+            <div class="side-heading">Direct messages</div>
+            <button id="friendsBtn" class="side-nav" type="button"><span>Friends</span><span id="friendsBadge"></span></button>
+            <ul id="dmList" class="dm-list"></ul>
+            <div class="side-heading side-heading-row"><span>Group DMs</span><button id="newGroupBtn" class="mini-add" type="button" title="New group DM" aria-label="New group DM">+</button></div>
+            <ul id="groupList" class="dm-list"></ul>
+            <div id="dmEmpty" class="side-note hidden">No one else is here yet. Invite a friend with a server invite code.</div>
+          </div>
+          <div id="serverChannels">
+            <div class="section" data-section="text">
+              <button class="fold" aria-expanded="true"><span class="caret"></span>text channels</button>
+              <button id="addText" class="add" title="New text channel" aria-label="New text channel">+</button>
+            </div>
+            <ul id="textChannels" class="list"></ul>
+            <div class="section" data-section="voice">
+              <button class="fold" aria-expanded="true"><span class="caret"></span>voice channels</button>
+              <button id="addVoice" class="add" title="New voice channel" aria-label="New voice channel">+</button>
+            </div>
+            <ul id="voiceChannels" class="list"></ul>
+            <div id="categoryList"></div>
+          </div>
+        </div>
+        <div id="voicePanel" class="hidden">
+          <div class="vp-info">
+            <span class="vp-dot" aria-hidden="true"></span>
+            <div class="vp-text">
+              <div class="vp-title">voice connected</div>
+              <div id="vpChannel" class="vp-channel"></div>
+            </div>
+          </div>
+          <div class="vp-buttons">
+            <button id="btnMute" title="Mute microphone (Ctrl+Shift+M)"></button>
+            <button id="btnDeafen" title="Deafen (Ctrl+Shift+D)"></button>
+            <button id="btnScreen" title="Share your screen"></button>
+            <button id="btnWatch" title="Watch together"></button>
+            <button id="btnLeave" class="danger" title="Disconnect"></button>
+          </div>
+        </div>
+        <footer id="userBar">
+          <div id="meAvatar" class="avatar"></div>
+          <div class="me-info" id="meInfo" title="Set your status">
+            <div id="meName" class="me-name"></div>
+            <div id="meStatus" class="me-status"></div>
+          </div>
+          <button id="btnSettings" class="icon-btn" title="Settings (Ctrl+,)" aria-label="Settings"></button>
+        </footer>
+      </aside>
+      </div>
+      <div id="navScrim" aria-hidden="true"></div>
+
+      <main id="main">
+        <header id="chatHeader">
+          <button id="mobileNavBtn" class="icon-btn mobile-only" type="button" title="Servers and channels" aria-label="Open servers and channels" aria-controls="navDrawer" aria-expanded="false"></button>
+          <div id="crumb"></div>
+          <div id="topic"></div>
+          <div class="header-actions">
+            <button id="btnPalette" class="palette-hint" title="Command palette (Ctrl+K)"><span>Jump to</span><kbd>Ctrl K</kbd></button>
+            <button id="tabVcChat" class="icon-btn hidden" title="Hide voice chat" aria-label="Toggle voice chat"></button>
+            <button id="tabVcStage" class="icon-btn hidden" title="Hide call view" aria-label="Toggle call view"></button>
+            <button id="tabVoice" class="icon-btn hidden" title="Join voice" aria-label="Join voice"></button>
+            <button id="tabCall" class="icon-btn hidden" title="Start voice call" aria-label="Start voice call"></button>
+            <button id="tabGroup" class="icon-btn hidden" title="Group options" aria-label="Group options"></button>
+            <button id="tabPins" class="icon-btn" title="Pinned messages" aria-label="Pinned messages"></button>
+            <button id="tabSearch" class="icon-btn" title="Search (Ctrl+Shift+F)" aria-label="Search"></button>
+            <button id="tabMembers" class="icon-btn" title="Members" aria-label="Members"></button>
+          </div>
+        </header>
+        <div id="callStage" class="hidden"></div>
+        <div id="banner" class="hidden">
+          <span>You are viewing older messages.</span>
+          <button id="bannerJump" class="link">Jump to latest</button>
+        </div>
+        <div id="messages" tabindex="-1"></div>
+        <div id="typing" aria-live="polite"></div>
+        <div id="replyBar" class="hidden"></div>
+        <div id="vnBar" class="vn-bar hidden" aria-live="polite"></div>
+        <form id="composer">
+          <button type="button" id="btnMore" class="icon-btn mobile-only" title="More" aria-label="More actions"></button>
+          <button type="button" id="btnAttach" class="icon-btn" title="Attach files" aria-label="Attach files"></button>
+          <span class="prompt" aria-hidden="true">&gt;</span>
+          <textarea id="composerInput" dir="auto" rows="1" placeholder="Message" autocomplete="off" spellcheck="true"></textarea>
+          <button type="button" id="btnVoice" class="icon-btn" title="Record a voice message" aria-label="Record a voice message"></button>
+          <button type="button" id="btnGif" class="icon-btn gif-btn" title="Send a GIF" aria-label="Send a GIF">GIF</button>
+          <button type="button" id="btnSticker" class="icon-btn" title="Stickers" aria-label="Stickers"></button>
+          <button type="button" id="btnPoll" class="icon-btn" title="Create a poll" aria-label="Create a poll"></button>
+          <button type="button" id="btnEmoji" class="icon-btn" title="Emoji" aria-label="Emoji"></button>
+          <button type="submit" class="primary" id="btnSend">Send</button>
+          <input id="fileInput" type="file" multiple class="hidden" />
+        </form>
+        <div id="dropHint" class="hidden">Drop files to send them</div>
+      </main>
+
+      <aside id="side" class="hidden">
+        <header id="sideHead">
+          <span id="sideTitle"></span>
+          <button id="sideClose" class="icon-btn" title="Close panel" aria-label="Close panel"></button>
+        </header>
+        <div id="sideBody"></div>
+      </aside>
+    </div>
+
+    <nav id="mobileTabs" aria-label="Phone navigation">
+      <button id="mTabHome" class="mtab on" type="button" title="Direct messages" aria-label="Direct messages">
+        <span class="mtab-ic"></span><span class="mtab-lbl">Messages</span><span id="mTabHomeBadge" class="mtab-badge hidden"></span>
+      </button>
+      <button id="mTabServers" class="mtab" type="button" title="Servers and channels" aria-label="Servers and channels">
+        <span class="mtab-ic"></span><span class="mtab-lbl">Servers</span>
+      </button>
+      <button id="mTabSearch" class="mtab" type="button" title="Search" aria-label="Search">
+        <span class="mtab-ic"></span><span class="mtab-lbl">Search</span>
+      </button>
+      <button id="mTabYou" class="mtab" type="button" title="You" aria-label="You">
+        <span class="mtab-ic"></span><span class="mtab-lbl">You</span>
+      </button>
+    </nav>
+
+    <footer id="statusbar">
+      <button id="stServer" class="st-server" title="Server"></button>
+      <span id="stConn" class="st-item"></span>
+      <span id="stPing" class="st-item"></span>
+      <button id="stVoice" class="st-item st-btn hidden"></button>
+      <span class="st-fill"></span>
+      <button id="stUser" class="st-item st-btn"></button>
+      <span id="stVersion" class="st-item"></span>
+    </footer>
+  </div>
+
+  <!-- overlays -->
+  <div id="modal" class="overlay hidden">
+    <form id="modalForm" class="dialog">
+      <h2 id="modalTitle"></h2>
+      <p id="modalText" class="hidden"></p>
+      <input id="modalInput" autocomplete="off" />
+      <div class="row">
+        <button type="button" id="modalCancel">Cancel</button>
+        <button type="submit" class="primary" id="modalOk">OK</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="palette" class="overlay top hidden">
+    <div class="dialog palette-box" role="dialog" aria-label="Command palette">
+      <input id="paletteInput" placeholder="Jump to a channel or person. Type # for channels, @ for people, &gt; for commands" autocomplete="off" spellcheck="false" />
+      <ul id="paletteList" role="listbox"></ul>
+    </div>
+  </div>
+
+  <div id="settings" class="overlay hidden">
+    <div class="dialog wide settings-dialog" role="dialog" aria-label="Settings">
+      <header class="dialog-head"><h2>Settings</h2><button id="settingsClose" class="icon-btn" aria-label="Close settings"></button></header>
+      <div class="settings-layout">
+        <nav id="settingsNav" class="settings-nav" aria-label="Settings sections"></nav>
+        <div id="settingsBody" class="settings-pane"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="help" class="overlay hidden">
+    <div class="dialog wide" role="dialog" aria-label="Shortcuts and commands">
+      <header class="dialog-head"><h2>Shortcuts and commands</h2><button id="helpClose" class="icon-btn" aria-label="Close help"></button></header>
+      <div id="helpBody"></div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="overlay hidden">
+    <img id="lightboxImg" alt="" />
+    <a id="lightboxLink" target="_blank" rel="noopener noreferrer">Open original</a>
+  </div>
+
+  <div id="serverSettings" class="overlay hidden">
+    <div class="dialog wide settings-dialog server-settings-dialog" role="dialog" aria-label="Server settings">
+      <header class="dialog-head"><h2 id="ssTitle">Server settings</h2><button id="ssClose" class="icon-btn" aria-label="Close server settings"></button></header>
+      <div class="settings-layout">
+        <nav id="ssNav" class="settings-nav" aria-label="Server settings sections"></nav>
+        <div id="ssBody" class="settings-pane"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="inviteDialog" class="overlay hidden">
+    <div class="dialog invite-dialog" role="dialog" aria-label="Invite people"></div>
+  </div>
+
+  <div id="forwardDialog" class="overlay hidden">
+    <div class="dialog picker-dialog" role="dialog" aria-label="Forward message">
+      <header class="dialog-head"><h2>Forward message</h2><button id="fwdClose" class="icon-btn" aria-label="Close"></button></header>
+      <input id="fwdSearch" placeholder="Search channels, groups and people" autocomplete="off" spellcheck="false" />
+      <ul id="fwdList" class="picker-list"></ul>
+    </div>
+  </div>
+
+  <div id="groupDialog" class="overlay hidden">
+    <form id="groupForm" class="dialog group-dialog" role="dialog" aria-label="Group DM">
+      <h2 id="groupDialogTitle">New group DM</h2>
+      <div class="two-col">
+        <label>Group name<input id="groupName" maxlength="48" placeholder="Optional" autocomplete="off" /></label>
+        <label>Icon<input id="groupIcon" maxlength="4" placeholder="👥" autocomplete="off" /></label>
+      </div>
+      <div>
+        <div class="hint" style="margin-bottom:4px">Members</div>
+        <ul id="groupMembers" class="pick-list"></ul>
+      </div>
+      <div class="row">
+        <button type="button" id="groupCancel">Cancel</button>
+        <button type="submit" class="primary" id="groupOk">Create group</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="pollDialog" class="overlay hidden">
+    <form id="pollForm" class="dialog poll-dialog" role="dialog" aria-label="Create poll">
+      <h2>Create a poll</h2>
+      <label>Question<input id="pollQuestion" maxlength="200" placeholder="What should we watch?" autocomplete="off" /></label>
+      <label>Options (one per line)<textarea id="pollOptions" rows="4" placeholder="Option 1&#10;Option 2"></textarea></label>
+      <label class="check-line"><input id="pollMultiple" type="checkbox" /> Allow multiple choices</label>
+      <div class="row">
+        <button type="button" id="pollCancel">Cancel</button>
+        <button type="submit" class="primary">Create poll</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="accountsDialog" class="overlay hidden">
+    <div class="dialog picker-dialog" role="dialog" aria-label="Switch account">
+      <header class="dialog-head"><h2>Accounts</h2><button id="accountsClose" class="icon-btn" aria-label="Close"></button></header>
+      <input id="accountsSearch" placeholder="Search accounts" autocomplete="off" spellcheck="false" />
+      <ul id="accountsList" class="picker-list"></ul>
+    </div>
+  </div>
+
+  <div id="actingBar" class="hidden" role="status"></div>
+
+  <div id="callRing" class="hidden"></div>
+
+  <div id="popover" class="hidden"></div>
+  <div id="profileCard" class="hidden" role="dialog" aria-label="Profile"></div>
+  <ul id="ac" class="hidden" role="listbox"></ul>
+  <ul id="menu" class="hidden" role="menu"></ul>
+  <div id="toast" class="hidden" role="status"></div>
+
+  <script src="../node_modules/socket.io-client/dist/socket.io.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meowcord Server Host</title>
+<link rel="icon" type="image/x-icon" href="../assets/Meowcord.ico">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background:#1e1e2e; color:#cdd6f4; }
+  .wrap { max-width:760px; margin:0 auto; padding:24px; }
+  .top { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
+  .top img { width:36px; height:36px; border-radius:8px; }
+  h1 { margin:0; font-size:22px; }
+  h3 { margin:0 0 6px; font-size:16px; }
+  p { color:#a6adc8; margin:6px 0; font-size:14px; }
+  .card { background:#313244; border:1px solid #45475a; border-radius:12px; padding:16px; margin:12px 0; }
+  label { display:block; margin:10px 0 4px; font-size:13px; color:#bac2de; }
+  input { width:100%; padding:9px 10px; border-radius:8px; border:1px solid #45475a; background:#181825; color:#cdd6f4; font-size:14px; }
+  input:focus { outline:2px solid #cba6f7; outline-offset:1px; }
+  button { padding:8px 14px; border-radius:8px; border:none; background:#cba6f7; color:#1e1e2e; font-weight:600; font-size:14px; cursor:pointer; }
+  button:hover { filter:brightness(1.07); }
+  button:disabled { opacity:.55; cursor:default; }
+  button.secondary { background:#45475a; color:#cdd6f4; }
+  .tabs { display:flex; gap:6px; margin:18px 0 4px; }
+  .tab { background:transparent; color:#a6adc8; font-weight:600; padding:8px 14px; border-radius:8px; }
+  .tab:hover { background:#313244; }
+  .tab.active { background:#313244; color:#cdd6f4; border:1px solid #45475a; }
+  .hidden { display:none !important; }
+  .status-line { display:flex; align-items:center; gap:10px; margin:6px 0 12px; font-size:15px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:#f38ba8; flex:none; }
+  .dot.on { background:#a6e3a1; box-shadow:0 0 8px #a6e3a1; }
+  .info { font-family: monospace; font-size:13px; color:#a6adc8; background:#181825; padding:10px 12px; border-radius:8px; line-height:1.6; word-break:break-all; }
+  .info b { color:#cdd6f4; font-weight:600; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .row { display:flex; gap:12px; }
+  .row > div { flex:1; min-width:0; }
+  .msg { margin-top:8px; font-size:13px; min-height:18px; }
+  .msg.error { color:#f38ba8; }
+  .msg.ok { color:#a6e3a1; }
+  .log { font-family: monospace; font-size:12px; white-space:pre-wrap; background:#181825; padding:12px; border-radius:8px; max-height:240px; overflow:auto; margin-top:10px; color:#bac2de; }
+  .hint { font-size:12px; color:#7f849c; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="../assets/Meowcord.ico" alt="">
+    <h1>Meowcord Server Host</h1>
+  </div>
+  <p>Run and manage your Meowcord server.</p>
+
+  <form id="setup" class="card">
+    <h3>First-time setup</h3>
+    <p>Choose a server password (invite code) and port. Friends need this password to create an account on your server. You can change it later in Settings.</p>
+    <label for="setupPass">Server password (invite code)</label>
+    <input id="setupPass" type="text" autocomplete="off" spellcheck="false" placeholder="something only your friends know">
+    <label for="setupPort">Port</label>
+    <input id="setupPort" type="number" min="1" max="65535" value="3000">
+    <div id="setupError" class="msg error" role="alert"></div>
+    <div class="actions">
+      <button id="setupBtn" type="submit">Start server</button>
+    </div>
+  </form>
+
+  <div id="main" class="hidden">
+    <div class="tabs" role="tablist">
+      <button id="tabStatus" class="tab active" type="button" role="tab">Status</button>
+      <button id="tabSettings" class="tab" type="button" role="tab">Settings</button>
+    </div>
+
+    <section id="panelStatus">
+      <div class="card">
+        <h3>Server status</h3>
+        <div class="status-line"><span id="statusDot" class="dot"></span><span id="statusText">…</span></div>
+        <div class="info" id="serverInfo"></div>
+        <div class="actions">
+          <button id="openBtn" type="button">Open in browser</button>
+          <button id="stopBtn" class="secondary" type="button">Stop</button>
+          <button id="startBtn" class="secondary" type="button">Start</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Server log</h3>
+        <div id="log" class="log"></div>
+      </div>
+    </section>
+
+    <section id="panelSettings" class="hidden">
+      <div class="card">
+        <h3>Server password</h3>
+        <p>Change the invite code (server password) friends use when creating a new account. The server restarts automatically; existing accounts keep their own passwords.</p>
+        <label for="newPass">New server password (invite code)</label>
+        <input id="newPass" type="text" autocomplete="off" spellcheck="false" placeholder="new invite code">
+        <div id="passError" class="msg" role="status"></div>
+        <div class="actions">
+          <button id="changePassBtn" type="button">Change password</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Port</h3>
+        <p>The server listens on this port. Changing it restarts the server.</p>
+        <label for="newPort">Port</label>
+        <input id="newPort" type="number" min="1" max="65535" value="3000">
+        <div id="portError" class="msg" role="status"></div>
+        <div class="actions">
+          <button id="changePortBtn" type="button">Change port</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  const S = window.meow.server;
+  const $ = (id) => document.getElementById(id);
+  let last = null;
+  let tab = 'status';
+  let portDirty = false;
+
+  function showTab(name) {
+    tab = name;
+    $('tabStatus').classList.toggle('active', name === 'status');
+    $('tabSettings').classList.toggle('active', name === 'settings');
+    $('panelStatus').classList.toggle('hidden', name !== 'status');
+    $('panelSettings').classList.toggle('hidden', name !== 'settings');
+    if (name === 'settings' && last && !portDirty) $('newPort').value = last.port;
+  }
+
+  function render(st) {
+    if (!st) return;
+    last = st;
+    const configured = !!st.inviteCode;
+    $('setup').classList.toggle('hidden', configured);
+    $('main').classList.toggle('hidden', !configured);
+    if (!configured) return;
+    $('statusDot').classList.toggle('on', !!st.running);
+    $('statusText').textContent = st.running ? 'Running' : 'Stopped';
+    $('serverInfo').innerHTML =
+      '<div><b>Address:</b> ' + escapeHtml(st.url || '') + '</div>' +
+      '<div><b>Port:</b> ' + escapeHtml(String(st.port || '')) + '</div>' +
+      '<div><b>Server password:</b> ' + escapeHtml(st.inviteCode || '') + '</div>';
+    $('stopBtn').disabled = !st.running;
+    $('startBtn').disabled = !!st.running;
+    const logEl = $('log');
+    const stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 20;
+    logEl.textContent = st.logs || '';
+    if (stick) logEl.scrollTop = logEl.scrollHeight;
+    if (document.activeElement !== $('newPort') && !portDirty && tab === 'settings') $('newPort').value = st.port;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function setMsg(el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+
+  async function refresh() { try { render(await S.status()); } catch (e) { console.error(e); } }
+  S.onStatus(render);
+  refresh();
+  setInterval(refresh, 3000);
+
+  $('tabStatus').onclick = () => showTab('status');
+  $('tabSettings').onclick = () => showTab('settings');
+  $('newPort').addEventListener('input', () => { portDirty = true; });
+
+  $('setup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pass = $('setupPass').value.trim();
+    const port = Number($('setupPort').value);
+    const errEl = $('setupError');
+    setMsg(errEl, '');
+    if (!pass) { setMsg(errEl, 'Enter a password', 'error'); $('setupPass').focus(); return; }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) { setMsg(errEl, 'Port must be between 1 and 65535', 'error'); $('setupPort').focus(); return; }
+    $('setupBtn').disabled = true;
+    try {
+      const st = await S.setup(pass, port);
+      if (st && st.ok === false) setMsg(errEl, st.error || 'Could not start the server', 'error');
+      else { showTab('status'); render(st); }
+    } finally {
+      $('setupBtn').disabled = false;
+    }
+  });
+
+  $('openBtn').onclick = () => { if (last) S.openUrl(last.url + '/client/renderer/index.html'); };
+  $('startBtn').onclick = async () => { render(await S.start()); };
+  $('stopBtn').onclick = async () => { render(await S.stop()); };
+
+  async function changePassword() {
+    const pass = $('newPass').value.trim();
+    const msg = $('passError');
+    setMsg(msg, '');
+    if (!pass) { setMsg(msg, 'Enter a new password', 'error'); $('newPass').focus(); return; }
+    $('changePassBtn').disabled = true;
+    try {
+      const st = await S.changePassword(pass);
+      if (st && st.ok === false) setMsg(msg, st.error || 'Could not change the password', 'error');
+      else { $('newPass').value = ''; setMsg(msg, 'Server password changed. New accounts need the new password.', 'ok'); }
+      render(st);
+    } finally {
+      $('changePassBtn').disabled = false;
+    }
+  }
+  $('changePassBtn').onclick = changePassword;
+  $('newPass').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); changePassword(); } });
+
+  async function changePort() {
+    const port = Number($('newPort').value);
+    const msg = $('portError');
+    setMsg(msg, '');
+    if (!Number.isInteger(port) || port < 1 || port > 65535) { setMsg(msg, 'Port must be between 1 and 65535', 'error'); $('newPort').focus(); return; }
+    $('changePortBtn').disabled = true;
+    try {
+      const st = await S.changePort(port);
+      if (st && st.ok === false) setMsg(msg, st.error || 'Could not change the port', 'error');
+      else { portDirty = false; setMsg(msg, 'Port changed. The server is running on port ' + st.port + '.', 'ok'); }
+      render(st);
+    } finally {
+      $('changePortBtn').disabled = false;
+    }
+  }
+  $('changePortBtn').onclick = changePort;
+  $('newPort').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); changePort(); } });
+</script>
+</body>
+</html>

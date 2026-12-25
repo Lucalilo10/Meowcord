@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-theme="mocha">
+<head>
+<meta charset="utf-8">
+<title>Meowcord</title>
+<link rel="icon" type="image/x-icon" href="../assets/Meowcord.ico">
+<style>
+  @font-face { font-family: 'JetBrains Mono'; src: url(fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+
+  /* same tokens as the client (Catppuccin Mocha, the default theme in style.css) */
+  :root {
+    --crust: #11111b; --mantle: #181825; --base: #1e1e2e;
+    --surface0: #313244; --surface1: #45475a; --surface2: #585b70;
+    --text: #cdd6f4; --muted: #9399b2; --muted-2: #7f849c;
+    --accent: #cba6f7; --accent-fg: #1e1e2e;
+    --green: #a6e3a1; --red: #f38ba8; --yellow: #f9e2af; --blue: #89b4fa; --peach: #fab387; --teal: #94e2d5; --pink: #f5c2e7;
+    --font-ui: 'JetBrains Mono', 'Cascadia Mono', Consolas, 'Segoe UI', 'Noto Sans Arabic', monospace;
+    --font-text: 'Segoe UI', system-ui, -apple-system, 'Noto Sans Arabic', Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--crust); color: var(--text);
+    font: 13px/1.45 var(--font-ui);
+    user-select: none; overflow: hidden;
+  }
+  /* purple/blue glow behind the card, like the login screen */
+  body::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none;
+    background-image: radial-gradient(620px 320px at 50% -14%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+                      radial-gradient(480px 280px at 104% 114%, color-mix(in srgb, var(--blue) 16%, transparent), transparent 70%);
+  }
+  button, input { font: inherit; color: inherit; }
+  kbd { font: 10.5px var(--font-ui); background: var(--crust); border: 1px solid var(--surface1); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; color: var(--muted); }
+
+  /* the whole window background drags the frameless window */
+  .shell {
+    position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px;
+    padding: 24px 24px 14px; -webkit-app-region: drag;
+  }
+  button, a, input { -webkit-app-region: no-drag; }
+
+  .head { display: flex; align-items: flex-start; gap: 16px; padding-right: 26px; }
+  .logo {
+    margin: 2px 0 0; color: var(--accent); font: 700 13px/1.16 var(--font-ui); letter-spacing: 0;
+    filter: drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 50%, transparent));
+  }
+  .titles { min-width: 0; }
+  h1 {
+    margin: 0; font-size: 27px; line-height: 1.1; letter-spacing: -.6px; width: max-content; max-width: 100%;
+    background: linear-gradient(95deg, var(--accent), var(--pink) 55%, var(--blue));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { margin: 5px 0 0; color: var(--muted); font: 13.5px/1.4 var(--font-text); }
+  .close {
+    position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0;
+    display: grid; place-items: center; border: 0; border-radius: 7px;
+    background: transparent; color: var(--muted-2); cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .close:hover { background: color-mix(in srgb, var(--red) 22%, transparent); color: var(--red); }
+  .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .close svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* option card — same card language as the login box (.term) */
+  .choice {
+    --tint: var(--accent);
+    position: relative; display: flex; align-items: flex-start; gap: 12px; text-align: left;
+    padding: 14px 13px 14px 14px; border-radius: 13px; cursor: pointer;
+    border: 1px solid var(--surface1);
+    background: color-mix(in srgb, var(--base) 90%, var(--mantle));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .035) inset, 0 14px 28px -22px rgba(0, 0, 0, .8);
+    transition: border-color .14s, background .14s, box-shadow .14s, transform .12s;
+    animation: rise .26s ease-out both;
+  }
+  .choice.server { --tint: var(--green); }
+  .choice.client { --tint: var(--blue); }
+  .choice.both { --tint: var(--accent); grid-column: 1 / -1; align-items: center; animation-delay: .05s; }
+  .choice.client { animation-delay: .03s; }
+  .choice:hover { border-color: color-mix(in srgb, var(--tint) 55%, var(--surface1)); background: var(--surface0); transform: translateY(-1px); }
+  .choice:active { transform: translateY(0); }
+  .choice:focus-visible { outline: none; border-color: var(--tint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint) 24%, transparent), 0 14px 28px -20px rgba(0, 0, 0, .8); }
+  .choice:disabled { opacity: .55; cursor: default; transform: none; }
+
+  .ico {
+    flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    color: var(--tint); background: color-mix(in srgb, var(--tint) 13%, transparent);
+    border: 1px solid color-mix(in srgb, var(--tint) 30%, transparent);
+  }
+  .ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .row { display: flex; align-items: center; gap: 7px; min-height: 17px; flex-wrap: wrap; }
+  .name { font: 700 14.5px/1.2 var(--font-ui); letter-spacing: -.2px; color: var(--text); }
+  .choice.both .name { color: var(--tint); }
+  .desc { font: 12.5px/1.45 var(--font-text); color: var(--muted); }
+  .tag {
+    display: none; font: 500 9.5px/16px var(--font-ui); text-transform: uppercase; letter-spacing: .6px;
+    color: var(--muted-2); border: 1px solid var(--surface1); border-radius: 4px; padding: 0 5px;
+  }
+  .choice.is-last .tag { display: inline-block; }
+  .choice > kbd { flex: none; align-self: flex-start; margin-top: 2px; }
+  .choice.both > kbd { align-self: center; margin-top: 0; }
+
+  /* the "both" card is the new all-in-one option: tinted border + soft accent wash */
+  .choice.both {
+    border-color: color-mix(in srgb, var(--accent) 42%, var(--surface1));
+    background:
+      radial-gradient(420px 120px at 0% 0%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 72%),
+      color-mix(in srgb, var(--base) 88%, var(--mantle));
+  }
+  .choice.both:hover { border-color: var(--accent); background: radial-gradient(420px 120px at 0% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%), var(--surface0); }
+
+  .foot { margin-top: auto; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; color: var(--muted-2); }
+  .foot span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .err { min-height: 15px; font-size: 12px; color: var(--red); text-align: center; }
+  .err:not(:empty)::before { content: 'error: '; font-weight: 700; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="shell" role="dialog" aria-modal="true" aria-labelledby="title" aria-describedby="sub">
+  <button id="closeBtn" class="close" type="button" title="Quit (Esc)" aria-label="Quit Meowcord">
+    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"/></svg>
+  </button>
+
+  <header class="head">
+    <pre class="logo" aria-hidden="true"> /\_/\
+( o.o )
+ &gt; ^ &lt;</pre>
+    <div class="titles">
+      <h1 id="title">Meowcord</h1>
+      <p id="sub" class="sub">Host a server, join one, or do both at once.</p>
+    </div>
+  </header>
+
+  <main class="choices" aria-label="Choose how to start Meowcord">
+    <button class="choice server" type="button" data-mode="server" aria-keyshortcuts="1">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="6" rx="2"/><rect x="3.5" y="13.5" width="17" height="6" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h5M11 16.5h5"/></svg>
+      </span>
+      <span class="txt">
+        <span class="row"><span class="name">server</span><span class="tag">last used</span></span>
+        <span class="desc" id="descServer">Host a Meowcord server on this PC.</span>
+      </span>
+      <kbd>1</kbd>
+    </button>
+
+    <button class="choice client" type="button" data-mode="client" aria-keyshortcuts="2">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H10l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>
+      </span>
+      <span class="txt">
+        <span class="row"><span class="name">client</span><span class="tag">last used</span></span>
+        <span class="desc" id="descClient">Join a server and chat with your friends.</span>
+      </span>
+      <kbd>2</kbd>
+    </button>
+
+    <button class="choice both" type="button" data-mode="both" aria-keyshortcuts="3">
+      <span class="ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="7.5" height="5.5" rx="1.6"/><rect x="2.5" y="14" width="7.5" height="5.5" rx="1.6"/><path d="M5.5 7.25h1.5M5.5 16.75h1.5"/><path d="M13.5 5.5h5.5a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-7l-3 2.8V14.5"/><path d="M15 9.2h4M15 11.7h2.5"/></svg>
+      </span>
+      <span class="txt">
+        <span class="row"><span class="name">server + client</span><span class="tag">last used</span></span>
+        <span class="desc" id="descBoth">Start your server and open the chat window together.</span>
+      </span>
+      <kbd>3</kbd>
+    </button>
+  </main>
+
+  <div id="err" class="err" role="alert"></div>
+
+  <footer class="foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+    <span><kbd>Enter</kbd> open</span>
+    <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick directly</span>
+    <span><kbd>Esc</kbd> quit</span>
+  </footer>
+</div>
+
+<script>
+  (() => {
+    const api = window.meow && window.meow.mode;
+    const MODES = ['server', 'client', 'both'];
+    const cards = Array.from(document.querySelectorAll('.choice'));
+    const $ = (id) => document.getElementById(id);
+    let last = 'both';
+    let busy = false;
+
+    function showError(text) { $('err').textContent = text || ''; }
+
+    async function choose(mode) {
+      if (busy || !MODES.includes(mode) || !api) return;
+      busy = true;
+      showError('');
+      cards.forEach((c) => { c.disabled = true; });
+      try {
+        const r = await api.choose(mode);
+        if (!r || !r.ok) throw new Error((r && r.error) || 'could not start');
+        // the main process closes this window right after answering
+      } catch (e) {
+        busy = false;
+        cards.forEach((c) => { c.disabled = false; });
+        showError(String((e && e.message) || e));
+      }
+    }
+
+    async function cancel() {
+      try { if (api) await api.cancel(); } catch { /* ignore */ }
+    }
+
+    cards.forEach((card) => { card.addEventListener('click', () => choose(card.dataset.mode)); });
+    $('closeBtn').addEventListener('click', cancel);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const key = String(e.key || '').toLowerCase();
+      if (key === '1') { e.preventDefault(); choose('server'); return; }
+      if (key === '2') { e.preventDefault(); choose('client'); return; }
+      if (key === '3') { e.preventDefault(); choose('both'); return; }
+      if (key === 'escape') { e.preventDefault(); cancel(); return; }
+      if (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown') {
+        e.preventDefault();
+        const cur = cards.indexOf(document.activeElement);
+        const from = cur >= 0 ? cur : Math.max(0, cards.findIndex((c) => c.dataset.mode === last));
+        const step = (key === 'arrowright' || key === 'arrowdown') ? 1 : -1;
+        cards[(from + step + cards.length) % cards.length].focus();
+      }
+    });
+
+    async function init() {
+      let info = null;
+      try { info = api ? await api.info() : null; } catch { /* keep the static texts */ }
+      if (info && info.server) {
+        const { configured, port } = info.server;
+        if (configured) {
+          $('descServer').textContent = 'Ready on port ' + port + '. Open its control window.';
+          $('descBoth').textContent = 'Start your server on port ' + port + ' and open the chat window together.';
+        } else {
+          $('descServer').textContent = 'First-time setup: pick a server password and port.';
+          $('descBoth').textContent = 'Set up your server and open the chat window together.';
+        }
+      }
+      // only show the "last used" tag when a mode was actually saved before
+      if (info && MODES.includes(info.last)) {
+        last = info.last;
+        cards.forEach((c) => c.classList.toggle('is-last', c.dataset.mode === last));
+      }
+      const target = cards.find((c) => c.dataset.mode === last) || cards[0];
+      target.focus();
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+</script>
+</body>
+</html>
