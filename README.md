@@ -1,5 +1,7 @@
 # Meowcord 3.2
 
+> **Made by AI:** this project is AI-made — the code, interface, documentation and builds in this repository were created by AI (an AI coding assistant), not by a human developer.
+
 Private chat for you and your friends: servers, text and voice channels (including stages and a soundboard), direct messages, group DMs, screenshare with options and watch-together, profiles with banners, roles and moderation, polls, custom emoji and stickers, voice messages, per-channel notifications, server templates, minigames, user plugins and more.
 
 ## Run it
@@ -19,14 +21,28 @@ Running from source still works too: edit `INVITE_CODE` in `start-server.bat` an
 
 To build `Meowcord.exe`: in `client/`, run `npm install`, then `npm run dist`. It runs electron-builder into `dist/win-unpacked` and `build/make-launcher.js` packs that into the single-file `client/dist/Meowcord.exe` (also copied to the project root).
 
-- Building from a fresh clone: copy `node.exe` (Node 22.13 or newer, Windows x64) from your Node.js install into `client\runtime\` first — it is bundled into the exe, so it is not stored in git.
+- Building from a fresh clone: run `setup.bat build` (see below) — it downloads Node.js, `client\runtime\node.exe`, the packages and the NSIS packer, then runs `npm run dist`.
 - `client\dist\` and `Meowcord.exe` are build output; they are ignored by git. The built `Meowcord.exe` is too large for a normal git repository (about 102 MB), so it is attached to a GitHub Release instead.
+
+## Get everything (`setup.bat`)
+
+Double-click **`setup.bat`** (or run it in a terminal) to download everything the app needs on a fresh machine:
+
+- **Node.js 22.13+** — uses your installed Node if it is new enough, otherwise downloads a portable copy into `.tools\node` (nothing is installed system-wide).
+- **`client\runtime\node.exe`** — the Node runtime that gets bundled into the exe.
+- **npm packages** for `server\` and `client\` (`npm install` in both).
+- **`Meowcord.exe`** — the ready-to-run app, downloaded from the [latest GitHub Release](https://github.com/Lucalilo10/Meowcord/releases/latest) if it is not already in the folder.
+
+`setup.bat build` does the same and then builds `Meowcord.exe` from this source instead (`npm run dist`), downloading the NSIS packer it needs if it is missing; the build replaces any downloaded exe.
+
+The script only needs Windows 10/11 x64 and internet — `curl.exe` and `tar.exe` ship with Windows. `.tools\` and `Meowcord.exe` are ignored by git.
 
 ## Project layout
 
 ```
 Meowcord\
 ├─ Meowcord.exe        the app (server + client in one file) — just run this
+├─ setup.bat           download everything the app needs (add "build" to build the exe from source)
 ├─ README.md
 ├─ start-server.bat    run the server from source (Node 22.13 or newer)
 ├─ start-client.bat    run the desktop client from source

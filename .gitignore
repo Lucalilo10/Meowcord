@@ -11,6 +11,10 @@ server/data/
 uploads/
 .opencode/
 
+# portable Node.js downloaded by setup.bat
+.tools/
+Meowcord.exe.part
+
 # test data and logs
 tests/.e2e-*/
 .e2e-*/
