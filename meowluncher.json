@@ -1,0 +1,13 @@
+{
+  "meowluncher": 1,
+  "id": "meowcord",
+  "name": "MeowCord",
+  "tagline": "Chat, voice & servers with your friends",
+  "exe": "Meowcord.exe",
+  "icon": "client/assets/Meowcord.ico",
+  "accent": "#7c8cff",
+  "watch": {
+    "names": ["Meowcord.exe"],
+    "dirs": []
+  }
+}

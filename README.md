@@ -24,6 +24,26 @@ To build `Meowcord.exe`: in `client/`, run `npm install`, then `npm run dist`. I
 - Building from a fresh clone: run `setup.bat build` (see below) — it downloads Node.js, `client\runtime\node.exe`, the packages and the NSIS packer, then runs `npm run dist`.
 - `client\dist\` and `Meowcord.exe` are build output; they are ignored by git. The built `Meowcord.exe` is too large for a normal git repository (about 102 MB), so it is attached to a GitHub Release instead.
 
+## Meowluncher
+
+The project root ships a **`meowluncher.json`** manifest. It has two jobs for Meowluncher (the launcher window that lists all the Meow apps):
+
+1. **Pass** — Meowluncher only adds an app when it finds `meowluncher.json` in the picked `.exe`'s folder (or up to 4 folders above it) and the manifest's `exe` is the file you picked. No manifest, broken manifest, or a different `.exe` → the app is refused.
+2. **Details** — the card's name, tagline, icon, colour and "running" detection all come from this file, not from Meowluncher.
+
+| Field | Value here | Meaning |
+| --- | --- | --- |
+| `meowluncher` | `1` | Manifest version (required) |
+| `id` | `meowcord` | App id inside Meowluncher |
+| `name` / `tagline` | `MeowCord` / `Chat, voice & servers with your friends` | Text shown on the card |
+| `exe` | `Meowcord.exe` | File Meowluncher opens, relative to this folder (required) |
+| `icon` | `client/assets/Meowcord.ico` | Card icon, relative to this folder (optional) |
+| `accent` | `#7c8cff` | Card colour, `#rrggbb` (optional) |
+| `watch.names` | `Meowcord.exe` | Process names that mean "running" |
+| `watch.dirs` | `[]` | `[]` = any folder. Needed here because `Meowcord.exe` unpacks and runs `%LOCALAPPDATA%\Meowcord\app-<version>\Meowcord.exe` — omitted would only count processes from the exe's own folder |
+
+Keep `meowluncher.json` in the project root next to `Meowcord.exe`. To rename the card, change the description, icon or colour in Meowluncher, edit this file (then `apps.json` in Meowluncher picks it up next time the launcher opens). Rebuilding `Meowcord.exe` does not require touching it.
+
 ## Get everything (`setup.bat`)
 
 Double-click **`setup.bat`** (or run it in a terminal) to download everything the app needs on a fresh machine:
